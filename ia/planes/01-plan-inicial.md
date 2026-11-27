@@ -8,7 +8,8 @@
 |---|---|---|
 | ORM | **Prisma** | El esquema declarativo (`schema.prisma`) genera migraciones SQL versionadas (`prisma migrate`), que son reproducibles con `migrate deploy`. El cliente sale tipado del esquema, sin duplicar entidades a mano. Además el seed/import queda simple. TypeORM se integra mejor con los decoradores de Nest, pero sus migraciones autogeneradas son menos confiables y hay que mantener las entidades a mano. Las restricciones que Prisma no expresa (CHECK) se agregan editando el SQL de la migración. |
 | Versión de Prisma | Se fija al instalar, después de revisar la documentación vigente | Entre versiones mayores cambió la config (`prisma.config.ts`, driver adapters), así que conviene verificarlo en vez de asumirlo. |
-| Node | 22 LTS (o 20 LTS si es lo que está instalado) | Pedido del enunciado. |
+| Node | 22 LTS (instalado: v22.23.2) | Pedido del enunciado. |
+| NestJS | **12**, generado con `--type cjs --no-observe --skip-skills` | Por defecto, el CLI 12 genera un proyecto ESM con Vitest, registra `@nestjs/observe` (telemetría hacia un servicio externo) e instala skills y un `AGENTS.md` para agentes de IA. Se eligió CommonJS porque trae **Jest**, que es lo que pide HU-E1. Observe, las skills, `AGENTS.md` y `@nestjs/mau` (deploy al cloud de Nest) se descartaron porque la prueba no los necesita y suman dependencias o instrucciones de terceros. |
 | Repo | `api/` y `front/` con su propio `package.json`, sin workspaces | Simple. Cada app se levanta sola. |
 | Variables de entorno | `.env` en la raíz (DB + API), que lee el `docker-compose` y la API. `front/.env.local` solo con `NEXT_PUBLIC_API_URL` (no es secreto) | Next solo carga env de su propia carpeta. Ningún secreto lleva `NEXT_PUBLIC_`. |
 | Auth | `@nestjs/jwt` + `@nestjs/passport` + `passport-jwt`, `bcrypt` | Estándar de Nest. HS256 explícito, con `exp` configurable (`JWT_EXPIRES_IN=8h`). |
