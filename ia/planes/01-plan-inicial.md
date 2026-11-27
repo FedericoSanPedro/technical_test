@@ -211,8 +211,9 @@ front/src/
 - **localStorage vs cookie httpOnly (desvío 14)**: se implementa localStorage como pide el enunciado, y el README documenta que un XSS podría leer el token. Como alternativa propongo un *route handler* de Next (`/api/session`) que haga de BFF y guarde el JWT en una cookie `httpOnly; Secure; SameSite=Strict`, con el Front llamando a la API a través de ese proxy. Por ahora queda documentada y no implementada, salvo que quieras sumarla al final.
 
 ## 6. Cambios en archivos existentes
-- `.env.example`: `JWT_EXPIRES_IN=8h`; agregar `API_PORT=3000`, `CORS_ORIGIN=http://localhost:3001`, `BCRYPT_ROUNDS=10` y un comentario que pida cambiar `JWT_SECRET`. Nuevo `front/.env.example` con `NEXT_PUBLIC_API_URL=http://localhost:3000`.
+- `.env.example`: `JWT_EXPIRES_IN=8h`; agregar `API_PORT=3000`, `CORS_ORIGIN=http://localhost:3001`, `BCRYPT_ROUNDS=10` y un comentario que pida cambiar `JWT_SECRET`. `front/.env.example` (`NEXT_PUBLIC_API_URL=http://localhost:3000`) se crea en el paso 14, porque `create-next-app` exige una carpeta vacía.
 - Nuevo `.gitignore` en la raíz (`.env`, `node_modules`, `dist`, `.next`).
+- Nuevo `.gitattributes` (`* text=auto eol=lf`), para que `core.autocrlf` no genere diffs de finales de línea en Windows.
 - `docker-compose.yml`: no se toca hasta el extra HU-E2.
 
 ## 7. Pasos (1 paso = 1 commit)
