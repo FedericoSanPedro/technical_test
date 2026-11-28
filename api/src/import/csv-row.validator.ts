@@ -50,6 +50,8 @@ export interface CsvRawRow {
 
 export interface ValidProductRow {
   lineNumber: number;
+  /** Se conserva por si la fila se rechaza después contra la base (UPC ya usado). */
+  rawLine: string;
   id: number;
   upcCode: string;
   upcDescription: string | null;
@@ -210,6 +212,7 @@ export function validateRow(
     ok: true,
     value: {
       lineNumber: row.lineNumber,
+      rawLine: row.rawLine,
       id,
       upcCode: rawUpc,
       upcDescription,
