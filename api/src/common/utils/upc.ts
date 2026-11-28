@@ -14,22 +14,22 @@ const SCIENTIFIC_NOTATION_REGEX = /^\d+(\.\d+)?e[+-]?\d+$/i;
  * Devuelve el motivo por el que el UPC (ya sin espacios en los extremos)
  * no es válido, o null si es válido. No intenta corregir nada.
  */
-export function describeUpcProblem(upc: string): string | null {
+export function describeUpcProblem(upc: string, field = 'UpcCode'): string | null {
   if (UPC_REGEX.test(upc)) return null;
 
-  if (upc === '') return 'UpcCode es obligatorio';
+  if (upc === '') return `${field} es obligatorio`;
 
   if (SCIENTIFIC_NOTATION_REGEX.test(upc)) {
-    return `UpcCode "${upc}" está en notación científica: se perdieron dígitos y no se puede reconstruir`;
+    return `${field} "${upc}" está en notación científica: se perdieron dígitos y no se puede reconstruir`;
   }
 
   if (/\D/.test(upc)) {
-    return `UpcCode "${upc}" contiene caracteres que no son dígitos`;
+    return `${field} "${upc}" contiene caracteres que no son dígitos`;
   }
 
   if (upc.length === 11) {
-    return `UpcCode "${upc}" tiene 11 dígitos: posible cero inicial perdido; no se completa automáticamente porque es ambiguo`;
+    return `${field} "${upc}" tiene 11 dígitos: posible cero inicial perdido; no se completa automáticamente porque es ambiguo`;
   }
 
-  return `UpcCode "${upc}" tiene ${upc.length} dígitos; se esperaban 12`;
+  return `${field} "${upc}" tiene ${upc.length} dígitos; se esperaban 12`;
 }
