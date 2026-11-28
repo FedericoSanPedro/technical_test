@@ -34,9 +34,17 @@ function ProductDetail() {
 
       {product && (
         <article className="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
-          <h1 className="mb-1 text-2xl font-semibold">
-            {product.upcDescription ?? <span className="italic text-zinc-400">Sin descripción</span>}
-          </h1>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <h1 className="mb-1 text-2xl font-semibold">
+              {product.upcDescription ?? <span className="italic text-zinc-400">Sin descripción</span>}
+            </h1>
+            <Link
+              href={`/products/${product.id}/edit`}
+              className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            >
+              Editar
+            </Link>
+          </div>
           <p className="mb-6 font-mono text-sm text-zinc-500">UPC {product.upcCode}</p>
 
           <dl className="grid grid-cols-1 gap-x-8 gap-y-4 text-sm sm:grid-cols-2">

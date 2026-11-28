@@ -26,11 +26,19 @@ function ProductsTable() {
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-semibold">Productos</h1>
-        {data && (
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            {data.total} {data.total === 1 ? "producto" : "productos"}
-          </p>
-        )}
+        <div className="flex items-center gap-4">
+          {data && (
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              {data.total} {data.total === 1 ? "producto" : "productos"}
+            </p>
+          )}
+          <Link
+            href="/products/new"
+            className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900"
+          >
+            Nuevo producto
+          </Link>
+        </div>
       </div>
 
       {loading && <Loading text="Cargando productos…" />}
