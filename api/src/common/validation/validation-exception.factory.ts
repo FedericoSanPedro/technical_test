@@ -15,10 +15,19 @@ export function validationExceptionFactory(
   );
 }
 
+/**
+ * Si un campo falla por una de estas reglas, se informa solo esa: para un campo
+ * que falta, mensajes como "supera los 255 caracteres" confunden.
+ */
+const EXCLUSIVE_CONSTRAINTS = ['whitelistValidation', 'isDefined', 'isNotEmpty'];
+
 function flatten(errors: ValidationError[], parent?: string): FieldError[] {
   return errors.flatMap((e) => {
     const field = parent ? `${parent}.${e.property}` : e.property;
-    const own = Object.entries(e.constraints ?? {}).map(([key, message]) => ({
+    const constraints = Object.entries(e.constraints ?? {});
+    const exclusive = constraints.find(([key]) => EXCLUSIVE_CONSTRAINTS.includes(key));
+
+    const own = (exclusive ? [exclusive] : constraints).map(([key, message]) => ({
       field,
       message:
         key === 'whitelistValidation'

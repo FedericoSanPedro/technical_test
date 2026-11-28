@@ -29,10 +29,15 @@ async function errorsFor(body: unknown) {
 }
 
 describe('validationExceptionFactory', () => {
-  it('indica el campo obligatorio que falta', async () => {
+  it('si falta un campo obligatorio informa solo ese mensaje', async () => {
     const res = await errorsFor({});
     expect(res.message).toBe('Datos inválidos');
-    expect(res.errors).toContainEqual({ field: 'upcCode', message: 'upcCode es obligatorio' });
+    expect(res.errors).toEqual([{ field: 'upcCode', message: 'upcCode es obligatorio' }]);
+  });
+
+  it('si el campo está presente pero es inválido informa esa regla', async () => {
+    const res = await errorsFor({ upcCode: 123 });
+    expect(res.errors).toEqual([{ field: 'upcCode', message: 'upcCode debe ser texto' }]);
   });
 
   it('rechaza campos no permitidos (ej. auditoría enviada por el cliente)', async () => {
