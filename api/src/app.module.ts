@@ -6,9 +6,10 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { validationExceptionFactory } from './common/validation/validation-exception.factory';
 import { AppConfigModule } from './config/app-config.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ProductsModule } from './products/products.module';
 
 @Module({
-  imports: [AppConfigModule, PrismaModule, AuthModule, CategoriesModule],
+  imports: [AppConfigModule, PrismaModule, AuthModule, CategoriesModule, ProductsModule],
   providers: [
     {
       provide: APP_PIPE,

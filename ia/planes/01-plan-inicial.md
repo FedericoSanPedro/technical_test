@@ -139,7 +139,7 @@ api/
       products.service.ts
       dto/create-product.dto.ts  # upcCode, categoryCode, subCategoryCode (requeridos), upcDescription (opcional)
       dto/update-product.dto.ts  # PartialType; si cambia category, también se exige subCategory coherente
-      dto/list-products.query.ts # page, pageSize (default 20, máx. 100)
+      dto/list-products.query.ts # page, pageSize opcionales (sin ellos: todos; pageSize máx. 100)
       product.mapper.ts          # entidad → respuesta (camelCase, fechas ISO)
     import/
       catalog.ts
@@ -154,7 +154,7 @@ api/
 | POST | `/auth/login` | público | 200 `{ accessToken }` · 400 body inválido · 401 "Credenciales inválidas" |
 | GET | `/categories` | admin, manager | 200 `[{ code, name }]` |
 | GET | `/categories/:categoryCode/subcategories` | admin, manager | 200 · 404 categoría inexistente |
-| GET | `/products?page&pageSize` | admin, manager | 200 `{ data, total, page, pageSize }` |
+| GET | `/products` (`?page&pageSize` opcionales) | admin, manager | 200 `{ data, total, page, pageSize }`; sin parámetros, todos los productos |
 | GET | `/products/:id` | admin, manager | 200 · 400 id no numérico · 404 "Producto con id X no encontrado" |
 | POST | `/products` | admin | 201 · 400 (campo indicado) · 409 UPC duplicado · 403 manager |
 | PATCH | `/products/:id` | admin | 200 · 400 · 404 · 409 · 403 |
@@ -192,7 +192,7 @@ front/src/
     layout.tsx                 # AuthProvider + header con usuario/rol y botón Logout
     page.tsx                   # redirige a /products o /login
     login/page.tsx
-    products/page.tsx          # listado: descripción, UPC, categoría, subcategoría, alta, modificación + paginación
+    products/page.tsx          # listado completo: descripción, UPC, categoría, subcategoría, alta, modificación + total visible
     products/new/page.tsx      # solo admin
     products/[id]/page.tsx     # detalle
     products/[id]/edit/page.tsx  # solo admin
@@ -234,7 +234,7 @@ Antes de cada paso que instale dependencias o corra comandos, te aviso qué voy 
 | 9 | `feat(auth): login con JWT` | `POST /auth/login`, HS256, exp, mensaje genérico | HU-03 |
 | 10 | `feat(auth): guards globales de JWT y roles` | `JwtAuthGuard`, `@Public`, `RolesGuard`, `@Roles` | HU-03/04 |
 | 11 | `feat(categories): endpoints de categorías y subcategorías` | | HU-02 |
-| 12 | `feat(products): listado y detalle` | GET con paginación, 404 claro | HU-02 |
+| 12 | `feat(products): listado y detalle` | GET de todos (paginación opcional), 404 claro | HU-02 |
 | 13 | `feat(products): alta, edición y baja` | DTOs, pertenencia de la subcategoría, 409 por UPC, auditoría del servidor, `@Roles('admin')` | HU-02/04 |
 | 14 | `chore(front): scaffold de Next.js` | `create-next-app` (TS, App Router, Tailwind), puerto 3001 | — |
 | 15 | `feat(front): login, logout y cliente de API` | AuthProvider, manejo de 401 | HU-03 |
@@ -256,4 +256,4 @@ Nota sobre el paso 6: los tests del validador **no** son los de HU-E1. Los propo
 2. **Id 111** (descripción vacía): se acepta con `upcDescription = null`.
 3. **Id 103** (UPC de 11 dígitos): se rechaza y no se completa con un 0 inicial.
 4. **Cookie httpOnly**: solo se documenta como alternativa; no se implementa.
-5. **Paginación** en `GET /products`: se mantiene (`{ data, total, page, pageSize }`).
+5. **Paginación** en `GET /products`: *revisado en el paso 12.* Al principio se decidió paginar por defecto (20 por página), pero eso contradice el enunciado ("veo una tabla con todos los productos", "Lista todos los productos"). Si la API o el Front mostraran solo la primera página, parecería que faltan productos. Decisión final: **sin parámetros, la API devuelve todos los productos**. `?page` y `?pageSize` quedan opcionales (con un máximo de 100) por si el catálogo crece. La respuesta tiene siempre la forma `{ data, total, page, pageSize }`; sin paginar, `page = 1` y `pageSize = total`. El Front muestra la tabla completa y el total a la vista. Trade-off: sin parámetros, la respuesta no tiene límite de tamaño, algo aceptable con unos 120 productos.
