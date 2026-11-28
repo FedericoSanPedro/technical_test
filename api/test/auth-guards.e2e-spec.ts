@@ -5,17 +5,14 @@
  */
 import { Body, Controller, Get, INestApplication, Post } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { NestExpressApplication } from '@nestjs/platform-express';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types';
-import { AppModule } from '../src/app.module';
-import { setupApp } from '../src/app.setup';
 import type { AuthUser } from '../src/auth/auth-user';
 import { CurrentUser } from '../src/auth/decorators/current-user.decorator';
 import { Public } from '../src/auth/decorators/public.decorator';
 import { Roles } from '../src/auth/decorators/roles.decorator';
 import { UserRole } from '../src/generated/prisma/client';
+import { createTestApp, loginAs } from './utils/test-app';
 
 @Controller('probe')
 class ProbeController {
@@ -43,22 +40,11 @@ describe('Autenticación y roles (e2e)', () => {
   let adminToken: string;
   let managerToken: string;
 
-  const login = async (email: string, password: string) =>
-    (await request(app.getHttpServer()).post('/auth/login').send({ email, password }).expect(200))
-      .body.accessToken as string;
-
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-      controllers: [ProbeController],
-    }).compile();
-    app = moduleRef.createNestApplication<NestExpressApplication>();
-    setupApp(app as NestExpressApplication);
-    await app.init();
-
+    app = await createTestApp([ProbeController]);
     jwt = app.get(JwtService);
-    adminToken = await login('admin@prueba.local', 'Admin123!');
-    managerToken = await login('manager@prueba.local', 'Manager123!');
+    adminToken = await loginAs(app, 'admin');
+    managerToken = await loginAs(app, 'manager');
   });
 
   afterAll(async () => {
