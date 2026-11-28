@@ -27,8 +27,20 @@ export function ProductForm({ defaultValues, submitLabel, cancelHref, onSubmit }
     handleSubmit,
     control,
     setError,
+    setValue,
+    clearErrors,
     formState: { errors, isSubmitting, dirtyFields },
   } = useForm({ resolver: zodResolver(productSchema), defaultValues });
+
+  // HU-E3: al cambiar la categoría, la subcategoría elegida deja de ser válida
+  // (pertenece a la categoría anterior), así que se limpia. Solo corre ante un
+  // cambio del usuario, no con los valores iniciales de la edición.
+  const categoryField = register("categoryCode", {
+    onChange: () => {
+      setValue("subCategoryCode", "", { shouldDirty: true });
+      clearErrors("subCategoryCode");
+    },
+  });
 
   // Los selects son controlados: las opciones llegan después que el valor
   // inicial (edición), y así React lo vuelve a seleccionar cuando aparecen.
@@ -88,7 +100,7 @@ export function ProductForm({ defaultValues, submitLabel, cancelHref, onSubmit }
 
       <SelectField label="Categoría *" error={errors.categoryCode?.message ?? categories.error?.message}>
         <select
-          {...register("categoryCode")}
+          {...categoryField}
           value={categoryCode}
           disabled={categories.loading}
           className={selectClass}
