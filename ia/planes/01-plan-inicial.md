@@ -91,7 +91,7 @@ Pipeline por fila, en orden de archivo:
    - El dígito verificador UPC-A **no** se valida, porque las filas "buenas" del CSV no lo cumplen (por ejemplo, `795106933306` debería terminar en 0). Queda documentado.
 5. **Categoría/Subcategoría**: deben existir en el catálogo y la subcategoría tiene que pertenecer a la categoría (Id 112, BEB + LAC-LEC, se rechaza).
 6. **Fechas**: formato estricto `YYYY-MM-DDTHH:mm:ssZ` más una validación de fecha real, por round-trip y sin depender del parser laxo de `Date`. Id 115 (`2026-02-30`) e Id 116 (`15/03/2026 10:00`) se rechazan. Id 117 (`UpdatedDate < DateAdded`) se rechaza.
-7. **Duplicados: gana la primera aparición en el archivo.**
+7. **Duplicados: gana la primera aparición *válida* en el archivo.** Una fila que ya se rechazó por otro motivo no "reserva" su Id ni su UPC.
    - Id repetido: la Id 2 (repetida exacta) y la segunda Id 50 ("Té Helado") se rechazan con el motivo "Id duplicado; ya aparece en la línea N".
    - UPC repetido: Id 101 (`731135748917`, igual que la Id 9) se rechaza.
    - También se chequea contra la DB: si el UPC ya pertenece a **otro** id (por ejemplo, porque se creó por API), la fila se rechaza.
@@ -105,7 +105,7 @@ Pipeline por fila, en orden de archivo:
 
 Resultado esperado con el CSV actual: **120 filas → 107 productos, 13 rechazos** (Id 2 duplicado, 50 duplicado, 101, 103, 104, 105, 112, 113, 114, 115, 116, 117, 118), **5 categorías, 17 subcategorías, 2 usuarios**. En una segunda corrida se insertan 0 productos y la cantidad de rechazos no cambia.
 
-La lógica de parseo y validación de filas queda en funciones **puras** (`import/row-validator.ts`), separada del acceso a la DB, para poder testearla sin infraestructura.
+La lógica de parseo y validación de filas queda en funciones **puras** (`import/csv-row.validator.ts`, con `common/utils/iso-date.ts` y `common/utils/upc.ts`, que la API reutiliza), separada del acceso a la DB, para poder testearla sin infraestructura.
 
 ## 4. API – estructura NestJS
 
@@ -143,7 +143,7 @@ api/
       product.mapper.ts          # entidad → respuesta (camelCase, fechas ISO)
     import/
       catalog.ts
-      row-validator.ts           # funciones puras
+      csv-row.validator.ts       # funciones puras
       import.service.ts
       import.cli.ts              # entrypoint de `npm run db:import`
 ```
