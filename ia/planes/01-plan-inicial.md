@@ -12,7 +12,8 @@
 | NestJS | **11.2.12** (CommonJS + Jest) | El scaffold se generó con el CLI 12. Por defecto ese CLI arma un proyecto ESM con Vitest, registra `@nestjs/observe` (telemetría hacia un servicio externo) e instala skills y un `AGENTS.md` para agentes de IA. Todo eso se descartó y se regeneró con `--type cjs`. Después se comprobó que los paquetes de Nest 12 son **solo ESM**: en runtime funcionan desde CommonJS (`require(esm)`), pero Jest solo los carga con Node 24.9 o más. Para cumplir *Node 22 + Jest* (HU-E1) se bajó a Nest 11.2.12, que es CommonJS nativo. |
 | Repo | `api/` y `front/` con su propio `package.json`, sin workspaces | Simple. Cada app se levanta sola. |
 | Variables de entorno | `.env` en la raíz (DB + API), que lee el `docker-compose` y la API. `front/.env.local` solo con `NEXT_PUBLIC_API_URL` (no es secreto) | Next solo carga env de su propia carpeta. Ningún secreto lleva `NEXT_PUBLIC_`. |
-| Auth | `@nestjs/jwt` + `@nestjs/passport` + `passport-jwt`, `bcrypt` | Estándar de Nest. HS256 explícito, con `exp` configurable (`JWT_EXPIRES_IN=8h`). |
+| Auth | `@nestjs/jwt` 11.0.2 con guards propios (sin passport), `bcryptjs` 3.0.3 | Es el enfoque de la documentación oficial de Nest y suma tres dependencias menos. Se firma y se verifica **solo** con HS256 (`algorithms: ['HS256']`), con `exp` configurable (`JWT_EXPIRES_IN=8h`). `bcryptjs` genera el mismo formato que `bcrypt`, pero en JS puro: no compila código nativo en Windows ni en Docker. |
+| Tests con Prisma 7 | Jest con `--experimental-vm-modules` | El cliente generado carga su compilador de queries (WASM) con un `import()` dinámico, que Jest solo permite con ese flag. El proyecto sigue siendo CommonJS. |
 | Validación | `class-validator` + `class-transformer` con `ValidationPipe` global (`whitelist`, `forbidNonWhitelisted`, `transform`) | Lo pide el enunciado. Sirve para rechazar campos que el cliente no debe mandar (fechas y usuarios de auditoría). |
 | CSV | `csv-parse` (sync, `relax_column_count: true`, `raw: true`, `bom: true`) | Parser real. `relax_column_count` deja detectar la fila 118 y rechazarla en vez de abortar la carga, y `raw` guarda la línea original para `import_rejections`. |
 | Front | Next.js (App Router) + TypeScript, Tailwind (viene con `create-next-app`), `react-hook-form` + `zod` para formularios | Validación declarativa en el cliente que replica las reglas de la API. |
@@ -126,7 +127,6 @@ api/
     auth/
       auth.controller.ts         # POST /auth/login
       auth.service.ts            # bcrypt.compare, firma HS256, "Credenciales inválidas" genérico
-      jwt.strategy.ts
       guards/jwt-auth.guard.ts   # global (APP_GUARD); se saltea con @Public()
       guards/roles.guard.ts      # global; @Roles('admin') en las mutaciones → 403 para manager
       dto/login.dto.ts
