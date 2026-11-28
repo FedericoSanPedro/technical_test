@@ -158,9 +158,9 @@
   que la imagen de Docker no hace, y descubrió que en mi máquina hay un PostgreSQL 16 nativo de Windows ocupando el
   5432.
 - *La IA propuso:* no tocar ese servicio y, solo en mi `.env` local (que no se versiona), mover el contenedor al 5433.
-- *Decidí:* aceptarlo. El `.env.example` sigue en 5432, como pide el enunciado, y el caso queda documentado en el
-  README como problema conocido.
-- *Por qué:* es un problema de mi máquina, no del proyecto. Quien evalúe probablemente no tenga ese servicio.
+- *Decidí:* aceptarlo solo para mi entorno. El `.env.example` sigue en 5432, como pide el enunciado. Al final decidí
+  no documentarlo en el README.
+- *Por qué:* es un problema de mi máquina, no del proyecto. Quien evalúe copia el `.env.example` y usa el 5432.
 
 **Fin de línea CRLF (pasos 2 y 6)**
 - *Qué pasó:* en el paso 2 Git avisaba que iba a convertir LF a CRLF, porque en mi Windows `core.autocrlf` está
