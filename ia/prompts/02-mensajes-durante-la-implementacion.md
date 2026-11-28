@@ -108,21 +108,6 @@ listado y el detalle.*
 
 > ok, ahi hice varios cambios. lo del puerto postgresql no creo que haga falta documentarlo, simplemente cuando subamos el .env al repositorio este lo tenga en el puerto que se pida.
 
-*Contexto: la IA me advirtió que subir el `.env` deshacía el desvío 13 y me preguntó si me refería al
-`.env.example`, que ya estaba en 5432. Le mostré lo que pide el PDF.*
-
-> arregla las lineas 5 a 10.
->
-> te muestro lo que pide el pdf
->
-> README.md del proyecto
-> • Pasos para levantar la base de datos, la API y el Front.
-> • Cómo ejecutar la carga inicial.
-> • Variables de entorno: incluye tu archivo .env en el repositorio para que el evaluador pueda levantar el
-> proyecto sin configurar nada.
-> • Credenciales de prueba y un ejemplo de login.
-> • Sección breve de Supuestos y decisiones
-
 *Contexto: la IA me ofreció opciones en un cuadro (mantener el desvío, versionar un `.env` de demo, o las dos
 cosas). Lo cerré y le escribí directamente la decisión.*
 
@@ -137,19 +122,6 @@ cosas). Lo cerré y le escribí directamente la decisión.*
 >    el enunciado lo pedía, y aclará que el puerto 5433 fue un ajuste solo de mi máquina.
 > 5. Probalo desde un clone limpio en otra carpeta: setup, docker compose up, migraciones, carga,
 >    API y Front, sin tocar ningún archivo a mano.
-
-## Prueba en un clone limpio
-
-*Contexto: la IA me explicó que el PostgreSQL nativo de Windows ocupaba el 5432 y que hacían falta permisos de
-administrador para frenarlo.*
-
-> como libero el puerto 5432?
-
-> listo, lo frené. borrá el volumen, cerrá el next dev y probalo
-
-*Contexto: la prueba pasó completa. La IA propuso dos commits y una nota sobre el aviso de actualización de Prisma.*
-
-> confirmo, agregá lo de Prisma y hacé los dos commits. ahi tire Start-Service postgresql-x64-16
 
 ---
 
