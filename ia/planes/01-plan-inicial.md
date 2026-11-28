@@ -17,6 +17,7 @@
 | Validación | `class-validator` + `class-transformer` con `ValidationPipe` global (`whitelist`, `forbidNonWhitelisted`, `transform`) | Lo pide el enunciado. Sirve para rechazar campos que el cliente no debe mandar (fechas y usuarios de auditoría). |
 | CSV | `csv-parse` (sync, `relax_column_count: true`, `raw: true`, `bom: true`) | Parser real. `relax_column_count` deja detectar la fila 118 y rechazarla en vez de abortar la carga, y `raw` guarda la línea original para `import_rejections`. |
 | Front | Next.js (App Router) + TypeScript, Tailwind (viene con `create-next-app`), `react-hook-form` + `zod` para formularios | Validación declarativa en el cliente que replica las reglas de la API. |
+| Scaffold del Front | **Next.js 16.4.6** con `--no-agents-md --no-agent-feedback --disable-git --skip-install` | Antes de generar se revisó `--help`, y antes de instalar, el `package.json`. Se desactivaron Cache Components y Partial Prefetching (los activa el CLI por defecto; este Front renderiza del lado del cliente) y `poweredByHeader`. Se cambió `next/font/google` por fuentes del sistema, para no descargar fuentes en cada build. Se desactivó la telemetría (`next telemetry disable`). Se puso **`agentRules: false`**: sin esa opción, `next dev` crea un `AGENTS.md` cuando detecta un agente de IA en la sesión, aunque se haya usado `--no-agents-md`. |
 
 ## 2. Modelo de datos (PostgreSQL)
 
