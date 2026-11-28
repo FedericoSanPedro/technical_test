@@ -1,0 +1,11 @@
+{
+  "name": "catalogo-upc",
+  "private": true,
+  "description": "Scripts de la raíz del repo. La API y el Front tienen su propio package.json.",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs"
+  }
+}
