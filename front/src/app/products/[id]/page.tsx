@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { RequireAuth } from "@/components/RequireAuth";
 import { ErrorMessage, Loading } from "@/components/StatusMessage";
+import { ApiError } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { deleteProduct } from "@/lib/products-api";
 import type { Product } from "@/lib/types";
 import { useApiGet } from "@/lib/use-api";
 
@@ -18,10 +22,28 @@ export default function ProductDetailPage() {
 
 function ProductDetail() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   // El id se pasa tal cual: la API valida (400 si no es un entero, 404 si no existe).
   const { data: product, error, loading, reload } = useApiGet<Product>(
     `/products/${encodeURIComponent(id)}`,
   );
+
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  async function confirmDelete(productId: number) {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteProduct(productId);
+      router.push("/products");
+    } catch (e) {
+      // Ej.: 404 si otro usuario ya lo eliminó, 403 si no es admin.
+      setDeleteError(e instanceof ApiError ? e.message : "No se pudo eliminar el producto");
+      setDeleting(false);
+    }
+  }
 
   return (
     <section className="flex flex-col gap-4">
@@ -38,12 +60,24 @@ function ProductDetail() {
             <h1 className="mb-1 text-2xl font-semibold">
               {product.upcDescription ?? <span className="italic text-zinc-400">Sin descripción</span>}
             </h1>
-            <Link
-              href={`/products/${product.id}/edit`}
-              className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-            >
-              Editar
-            </Link>
+            <div className="flex gap-2">
+              <Link
+                href={`/products/${product.id}/edit`}
+                className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+              >
+                Editar
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteError(null);
+                  setConfirming(true);
+                }}
+                className="rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
+              >
+                Eliminar
+              </button>
+            </div>
           </div>
           <p className="mb-6 font-mono text-sm text-zinc-500">UPC {product.upcCode}</p>
 
@@ -61,6 +95,23 @@ function ProductDetail() {
             <Field label="Creado por">{product.addedBy}</Field>
             <Field label="Modificado por">{product.modifiedBy}</Field>
           </dl>
+
+          <ConfirmDialog
+            open={confirming}
+            title="Eliminar producto"
+            confirmLabel="Eliminar"
+            busy={deleting}
+            error={deleteError}
+            onCancel={() => setConfirming(false)}
+            onConfirm={() => confirmDelete(product.id)}
+          >
+            <p>
+              ¿Seguro que querés eliminar{" "}
+              <strong>{product.upcDescription ?? "este producto"}</strong> (UPC{" "}
+              <span className="font-mono">{product.upcCode}</span>)?
+            </p>
+            <p className="mt-2">Esta acción no se puede deshacer.</p>
+          </ConfirmDialog>
         </article>
       )}
     </section>

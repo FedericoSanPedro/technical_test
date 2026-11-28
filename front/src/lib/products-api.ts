@@ -19,3 +19,8 @@ export function createProduct(input: ProductInput): Promise<Product> {
 export function updateProduct(id: number, changes: Partial<ProductInput>): Promise<Product> {
   return apiFetch<Product>(`/products/${id}`, { method: "PATCH", body: changes });
 }
+
+/** DELETE /products/:id (no GET /products/:id/delete: un GET nunca debe modificar datos). */
+export function deleteProduct(id: number): Promise<void> {
+  return apiFetch<void>(`/products/${id}`, { method: "DELETE" });
+}
