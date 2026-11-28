@@ -1,4 +1,4 @@
-# Prompt 02: mis mensajes durante la implementación (pasos 1 a 17)
+# Prompt 02: mis mensajes durante la implementación (pasos 1 a 20)
 
 Estos son mis mensajes más relevantes del chat de implementación, copiados tal cual. Antes de cada uno
 agrego una línea de contexto. Los que solo decían "confirmo, commiteá y seguí con el paso N" los
@@ -102,10 +102,59 @@ listado y el detalle.*
 > 3. Completá la sección 4 de ia/README.md ("Implementación paso a paso") con un resumen breve.
 
 
+## README y el `.env` (paso 20, cambió el rumbo)
+
+*Contexto: la IA había escrito el README. Yo lo edité y respondí sobre el problema del puerto.*
+
+> ok, ahi hice varios cambios. lo del puerto postgresql no creo que haga falta documentarlo, simplemente cuando subamos el .env al repositorio este lo tenga en el puerto que se pida.
+
+*Contexto: la IA me advirtió que subir el `.env` deshacía el desvío 13 y me preguntó si me refería al
+`.env.example`, que ya estaba en 5432. Le mostré lo que pide el PDF.*
+
+> arregla las lineas 5 a 10.
+>
+> te muestro lo que pide el pdf
+>
+> README.md del proyecto
+> • Pasos para levantar la base de datos, la API y el Front.
+> • Cómo ejecutar la carga inicial.
+> • Variables de entorno: incluye tu archivo .env en el repositorio para que el evaluador pueda levantar el
+> proyecto sin configurar nada.
+> • Credenciales de prueba y un ejemplo de login.
+> • Sección breve de Supuestos y decisiones
+
+*Contexto: la IA me ofreció opciones en un cuadro (mantener el desvío, versionar un `.env` de demo, o las dos
+cosas). Lo cerré y le escribí directamente la decisión.*
+
+> Para el paso 20: mantenemos .env fuera del repo. Para que el evaluador no tenga que configurar
+> nada:
+> 1. Agregá un script `npm run setup` (o equivalente documentado) que copie .env.example → .env
+>    y front/.env.example → front/.env.local solo si no existen, sin pisar nada.
+> 2. Verificá que los .env.example tengan valores que funcionen tal cual (puerto 5432, secreto de
+>    desarrollo claramente marcado como tal).
+> 3. En el README, que el primer paso de instalación sea ese comando.
+> 4. En "Supuestos y decisiones", justificá en 2 o 3 líneas por qué no se versiona el .env, aunque
+>    el enunciado lo pedía, y aclará que el puerto 5433 fue un ajuste solo de mi máquina.
+> 5. Probalo desde un clone limpio en otra carpeta: setup, docker compose up, migraciones, carga,
+>    API y Front, sin tocar ningún archivo a mano.
+
+## Prueba en un clone limpio
+
+*Contexto: la IA me explicó que el PostgreSQL nativo de Windows ocupaba el 5432 y que hacían falta permisos de
+administrador para frenarlo.*
+
+> como libero el puerto 5432?
+
+> listo, lo frené. borrá el volumen, cerrá el next dev y probalo
+
+*Contexto: la prueba pasó completa. La IA propuso dos commits y una nota sobre el aviso de actualización de Prisma.*
+
+> confirmo, agregá lo de Prisma y hacé los dos commits. ahi tire Start-Service postgresql-x64-16
+
 ---
 
 ## El resto de los mensajes
 
 En los demás pasos mis mensajes fueron confirmaciones del estilo "confirmo, commiteá y seguí con el paso N"
-(pasos 3 a 16). Con cada uno aprobaba el commit que proponía la IA y la tanda de comandos e instalaciones del
+(pasos 3 a 19). Con cada uno aprobaba el commit que proponía la IA y la tanda de comandos e instalaciones del
 paso siguiente, que la IA siempre detallaba antes.

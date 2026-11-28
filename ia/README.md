@@ -37,7 +37,12 @@
      único, auditoría asignada por el servidor y 403 para el manager.
    - **Pasos 14 a 17 (Front):** scaffold de Next.js, login y logout, listado completo, detalle y formulario de
      alta y edición.
-   - Al llegar al paso 17 había 93 tests unitarios y 80 tests e2e contra la base real, todos en verde.
+   - **Pasos 18 y 19 (Front):** eliminar con un diálogo de confirmación y ocultar las acciones de escritura al
+     manager (la API ya respondía 403).
+   - **Paso 20 (README y setup):** el README del proyecto y `npm run setup`, que crea los `.env` a partir de los
+     ejemplos. Lo probé desde un clone limpio siguiendo el README al pie de la letra, sin editar ningún archivo a mano.
+   - Al cerrar lo obligatorio había 93 tests unitarios y 80 tests e2e contra la base real, todos en verde, también en
+     el clone limpio.
 
 ## Criterio aplicado
 
@@ -158,9 +163,10 @@
   que la imagen de Docker no hace, y descubrió que en mi máquina hay un PostgreSQL 16 nativo de Windows ocupando el
   5432.
 - *La IA propuso:* no tocar ese servicio y, solo en mi `.env` local (que no se versiona), mover el contenedor al 5433.
-- *Decidí:* aceptarlo solo para mi entorno. El `.env.example` sigue en 5432, como pide el enunciado. Al final decidí
-  no documentarlo en el README.
-- *Por qué:* es un problema de mi máquina, no del proyecto. Quien evalúe copia el `.env.example` y usa el 5432.
+- *Decidí:* aceptarlo solo para mi entorno. El `.env.example` sigue en 5432, como pide el enunciado. En el paso 20
+  la IA lo había puesto en el README como "problema conocido", con la solución; lo saqué y dejé solo una línea que
+  aclara que el 5433 fue un ajuste de mi máquina.
+- *Por qué:* es un problema de mi máquina, no del proyecto. Quien evalúe usa el 5432 de los ejemplos.
 
 **Fin de línea CRLF (pasos 2 y 6)**
 - *Qué pasó:* en el paso 2 Git avisaba que iba a convertir LF a CRLF, porque en mi Windows `core.autocrlf` está
@@ -205,3 +211,44 @@
 - *Decidí:* aceptarlo.
 - *Por qué:* es el comportamiento normal de un JWT sin estado y en esta prueba no hay alta ni baja de usuarios. Si
   hiciera falta, se resuelve con una consulta en el guard.
+
+**El `.env`: no lo subo, pero tampoco hay que configurar nada (paso 20)**
+- *Qué pasó:* cuando revisé el README contra el PDF, vi que este pide incluir el `.env` en el repositorio "para que el
+  evaluador pueda levantar el proyecto sin configurar nada". En un primer mensaje dije "cuando subamos el .env al
+  repositorio", y la IA me frenó: eso deshacía el desvío 13 que yo mismo había definido en el prompt inicial.
+- *Decidí:* mantener el `.env` fuera del repo y cubrir la intención del PDF de otra forma. Le pedí un
+  `npm run setup` que copie los `.env.example` solo si no existen, ejemplos que funcionen tal cual (puerto 5432 y un
+  secreto marcado como de desarrollo), que ese comando sea el primer paso del README y una justificación breve en
+  "Supuestos y decisiones".
+- *Por qué:* un `.env` versionado termina siendo el lugar donde quedan secretos reales para siempre en el historial.
+  Con el setup, el evaluador corre un solo comando y no configura nada.
+
+**Ejemplo de login (paso 20)**
+- *Qué pasó:* al comparar con el PDF, la IA vio que pide "credenciales de prueba y un ejemplo de login", y el README
+  solo tenía las credenciales.
+- *Decidí:* aceptar que lo agregara, con un ejemplo en bash (`curl`) y otro en PowerShell. La IA probó el de
+  PowerShell contra la API antes de dejarlo en el README.
+
+**Prueba desde un clone limpio (paso 20)**
+- *Qué pasó:* le pedí que probara la instalación desde un clone en otra carpeta, sin tocar archivos a mano. Antes de
+  empezar me planteó tres obstáculos de mi máquina:
+  - el PostgreSQL nativo ocupando el 5432;
+  - que el `docker-compose.yml` de la prueba fija el nombre del contenedor, así que el clone comparte la base con mi
+    repo;
+  - mi `next dev` abierto en el 3001.
+- *Decidí:* frenar yo el servicio de PostgreSQL (necesitaba permisos de administrador), borrar el volumen para que la
+  carga arrancara desde cero y dejar que cerrara mi `next dev`. Como los cambios no estaban commiteados, la IA
+  aplicó en el clone un parche hecho con `git diff`. La primera vez lo generó mal: PowerShell le cambió los acentos y
+  el parche no se aplicó. Lo detectó, lo regeneró y verificó que los archivos del clone fueran idénticos a los míos.
+- *Resultado:* todo funcionó siguiendo el README: setup, base, migración y carga (el mismo resumen que muestra el
+  README), API, Front, los dos ejemplos de login y todos los tests. Al terminar, la IA cerró sus procesos y dejó la
+  base y el contenedor como estaban. Después volví a arrancar mi PostgreSQL.
+- *Por qué:* probar solo en mi carpeta no alcanza: ahí ya están las dependencias instaladas, el cliente de Prisma
+  generado y la base cargada.
+
+**Aviso de actualización de Prisma (paso 20)**
+- *Qué pasó:* en el clone limpio, la carga mostró "Update available 7.10.1 -> 8.0.0-rc.36" con un
+  `npm i prisma@latest`.
+- *Decidí:* dejar una nota en el README que explica que conviene ignorarlo, porque es la versión candidata que
+  descartamos en el paso 4.
+- *Por qué:* un evaluador podría pensar que el proyecto está desactualizado, o directamente actualizar a una RC.
