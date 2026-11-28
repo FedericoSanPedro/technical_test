@@ -1,9 +1,13 @@
 import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
+import { EnvironmentVariables } from './config/env.validation';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  // En el paso 4 el puerto pasa a leerse de la configuración validada.
-  await app.listen(process.env.API_PORT ?? 3000);
+  app.enableShutdownHooks();
+
+  const config = app.get(ConfigService<EnvironmentVariables, true>);
+  await app.listen(config.get('API_PORT', { infer: true }));
 }
 void bootstrap();

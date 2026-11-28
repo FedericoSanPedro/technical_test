@@ -9,6 +9,9 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 
+# Cliente de Prisma generado (se regenera con `npm run db:generate`)
+api/src/generated/
+
 # Variables de entorno: solo se versionan los .env.example
 .env
 .env.*

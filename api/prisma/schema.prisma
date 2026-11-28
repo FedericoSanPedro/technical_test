@@ -1,0 +1,12 @@
+// Esquema de datos. Los modelos se agregan en el paso 5 (migración inicial).
+// La URL de conexión se define en prisma.config.ts (Prisma 7).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
