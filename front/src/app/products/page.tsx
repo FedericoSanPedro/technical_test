@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { RequireAuth } from "@/components/RequireAuth";
 import { ErrorMessage, Loading } from "@/components/StatusMessage";
+import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import type { ProductPage } from "@/lib/types";
 import { useApiGet } from "@/lib/use-api";
@@ -20,6 +21,7 @@ export default function ProductsPage() {
  * parámetros devuelve el catálogo completo, y el total queda a la vista.
  */
 function ProductsTable() {
+  const { isAdmin } = useAuth();
   const { data, error, loading, reload } = useApiGet<ProductPage>("/products");
 
   return (
@@ -32,12 +34,19 @@ function ProductsTable() {
               {data.total} {data.total === 1 ? "producto" : "productos"}
             </p>
           )}
-          <Link
-            href="/products/new"
-            className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900"
-          >
-            Nuevo producto
-          </Link>
+          {/* HU-04: el manager no ve acciones de escritura (la API igual responde 403). */}
+          {isAdmin ? (
+            <Link
+              href="/products/new"
+              className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900"
+            >
+              Nuevo producto
+            </Link>
+          ) : (
+            <span className="rounded-md bg-zinc-100 px-2 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+              Modo solo lectura
+            </span>
+          )}
         </div>
       </div>
 
