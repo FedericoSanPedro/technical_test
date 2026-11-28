@@ -108,8 +108,9 @@ listado y el detalle.*
 
 > ok, ahi hice varios cambios. lo del puerto postgresql no creo que haga falta documentarlo, simplemente cuando subamos el .env al repositorio este lo tenga en el puerto que se pida.
 
-*Contexto: la IA me ofreció opciones en un cuadro (mantener el desvío, versionar un `.env` de demo, o las dos
-cosas). Lo cerré y le escribí directamente la decisión.*
+*Contexto: la IA me advirtió que subir el `.env` deshacía el desvío 13. Le mostré el punto del PDF que pide
+incluir el `.env` en el repositorio, y me ofreció opciones en un cuadro (mantener el desvío, versionar un `.env`
+de demo, o las dos cosas). Lo cerré y le escribí directamente la decisión.*
 
 > Para el paso 20: mantenemos .env fuera del repo. Para que el evaluador no tenga que configurar
 > nada:
