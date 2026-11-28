@@ -293,6 +293,15 @@ estas reglas:
   con UPCs `99999900…` y se borran al terminar.
 - **Si borrás productos desde el Front**, `npm run db:import` vuelve a cargar los del CSV que falten.
 
+## Extras
+
+- **HU-E3 (select dependiente):** implementado. Al cambiar la categoría, la subcategoría se limpia (commit 6ba4d50).
+- **HU-E1 (tests Jest):** implementado. 93 tests unitarios y 80 e2e contra la base real cubren campos obligatorios,
+  UPC único (incluidas 10 altas simultáneas y el UNIQUE de la base), login (unitarios de `AuthService`: 401 genérico,
+  tokens falsificados y vencidos) y permisos por rol (403 del manager en POST, PATCH y DELETE). Pendiente menor: un
+  e2e de punta a punta para el 401 de `POST /auth/login`.
+- **HU-E2 (/health y healthcheck en docker-compose):** no implementado por tiempo.
+
 ## Uso de IA
 
 Cómo usé la IA, qué acepté, qué modifiqué y qué descarté está en [ia/README.md](ia/README.md).
